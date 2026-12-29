@@ -8,6 +8,8 @@ Provides REST API endpoints and web interface for:
 - Top Rated Content (Top Movies, Top Series, Hidden Gems)
 """
 
+import os
+
 from flask import Flask, render_template, request, jsonify
 from recommender_engine import NetflixRecommender
 
@@ -89,4 +91,4 @@ def get_top_rated():
     return jsonify(content)
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
