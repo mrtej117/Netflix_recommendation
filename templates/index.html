@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Hybrid Recommendation System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <span class="logo-red">NETFLIX</span>
+                <span class="logo-sub">RECOMMENDER</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-tab="tab-recommend"><i class="fa-solid fa-wand-magic-sparkles"></i> Hybrid Recommender</button>
+                <button class="nav-btn" data-tab="tab-title"><i class="fa-solid fa-film"></i> Search Title</button>
+                <button class="nav-btn" data-tab="tab-director"><i class="fa-solid fa-clapperboard"></i> Search Director</button>
+                <button class="nav-btn" data-tab="tab-genre"><i class="fa-solid fa-tags"></i> Search Genre</button>
+                <button class="nav-btn" data-tab="tab-top-rated"><i class="fa-solid fa-fire"></i> Top Rated</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+        <!-- ================= TAB 1: HYBRID RECOMMENDER ================= -->
+        <section id="tab-recommend" class="tab-pane active">
+            <div class="hero-intro">
+                <h1>Hybrid Recommendation System</h1>
+                <p>Cosine Similarity (Content Features: Title + Genre + Director + Overview) + Collaborative Filtering Model</p>
+            </div>
+
+            <!-- Search & Controls Bar -->
+            <div class="search-panel glass-card">
+                <div class="search-row">
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="rec-title-input" placeholder="Search or select a title (e.g. Inception, The Dark Knight, Stranger Things)..." autocomplete="off">
+                        <div id="rec-autocomplete-list" class="autocomplete-dropdown hidden"></div>
+                    </div>
+                    <button id="btn-get-rec" class="btn-primary"><i class="fa-solid fa-bolt"></i> Get Recommendations</button>
+                </div>
+
+                <!-- Model Tuning Sliders -->
+                <div class="engine-controls">
+                    <div class="control-group">
+                        <label for="alpha-slider">
+                            Content Weight (<span id="alpha-val">60</span>%):
+                        </label>
+                        <input type="range" id="alpha-slider" min="0" max="100" value="60" step="5">
+                    </div>
+                    <div class="control-group">
+                        <label for="beta-slider">
+                            Collaborative Weight (<span id="beta-val">40</span>%):
+                        </label>
+                        <input type="range" id="beta-slider" min="0" max="100" value="40" step="5">
+                    </div>
+                    <div class="control-group">
+                        <label for="top-k-select">Top Recommendations:</label>
+                        <select id="top-k-select" class="styled-select">
+                            <option value="5">Top 5</option>
+                            <option value="10" selected>Top 10</option>
+                            <option value="15">Top 15</option>
+                            <option value="20">Top 20</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quick Pick Suggestions -->
+                <div class="quick-picks">
+                    <span class="quick-label">Try popular:</span>
+                    <button class="chip" data-title="The Dark Knight">The Dark Knight</button>
+                    <button class="chip" data-title="Inception">Inception</button>
+                    <button class="chip" data-title="Breaking Bad">Breaking Bad</button>
+                    <button class="chip" data-title="Interstellar">Interstellar</button>
+                    <button class="chip" data-title="Stranger Things">Stranger Things</button>
+                    <button class="chip" data-title="The Matrix">The Matrix</button>
+                </div>
+            </div>
+
+            <!-- Selected Title Details Panel (Matches Diagram Box 2) -->
+            <div id="selected-title-section" class="selected-title-card glass-card hidden">
+                <div class="selected-title-grid">
+                    <div class="poster-container">
+                        <img id="selected-poster" src="" alt="Poster" class="hero-poster" onerror="this.src='/static/img/poster-fallback.svg'">
+                    </div>
+                    <div class="selected-info">
+                        <div class="badge-row">
+                            <span id="selected-type-badge" class="badge badge-type">Movie</span>
+                            <span id="selected-year" class="badge badge-year">2021</span>
+                            <span id="selected-rating-badge" class="badge badge-imdb"><i class="fa-solid fa-star"></i> <span id="selected-imdb">8.8</span>/10</span>
+                            <span id="selected-gem-badge" class="badge badge-gem"><i class="fa-solid fa-gem"></i> <span id="selected-gem">8.5</span> Gem</span>
+                        </div>
+                        <h2 id="selected-title-name">Movie Title</h2>
+                        <p class="meta-line"><strong>Genre:</strong> <span id="selected-genre">Action, Sci-Fi</span></p>
+                        <p class="meta-line"><strong>Director:</strong> <span id="selected-director">Christopher Nolan</span></p>
+                        <p class="meta-line"><strong>Cast:</strong> <span id="selected-cast">Leonardo DiCaprio, Joseph Gordon-Levitt</span></p>
+                        <p class="overview-text" id="selected-overview">Overview summary goes here...</p>
+                        <div class="action-buttons">
+                            <a id="selected-netflix-link" href="#" target="_blank" class="btn-netflix"><i class="fa-solid fa-play"></i> Watch on Netflix</a>
+                            <a id="selected-imdb-link" href="#" target="_blank" class="btn-secondary"><i class="fa-brands fa-imdb"></i> IMDb Page</a>
+                            <button id="selected-trailer-btn" class="btn-trailer"><i class="fa-solid fa-film"></i> Watch Trailer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations Grid (Matches Diagram Box 3) -->
+            <div id="recommendations-container" class="recommendations-wrapper hidden">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-chart-line"></i> Recommended For You (Hybrid Top-N)</h2>
+                    <span id="rec-formula-pill" class="formula-pill">Final Score = (0.6 × Content) + (0.4 × Collaborative)</span>
+                </div>
+                <div id="rec-cards-grid" class="cards-grid">
+                    <!-- Recommended title cards injected via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: SEARCH BY TITLE ================= -->
+        <section id="tab-title" class="tab-pane">
+            <div class="hero-intro">
+                <h1>Search by Title</h1>
+                <p>Search any movie or TV series to inspect complete catalog data and metadata</p>
+            </div>
+
+            <div class="search-panel glass-card">
+                <div class="search-row">
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-title-input" placeholder="Type a title name..." autocomplete="off">
+                        <div id="search-title-dropdown" class="autocomplete-dropdown hidden"></div>
+                    </div>
+                    <button id="btn-search-title" class="btn-primary"><i class="fa-solid fa-search"></i> Search Title</button>
+                </div>
+            </div>
+
+            <div id="title-search-results" class="title-detail-full glass-card hidden">
+                <!-- Full title view will render here -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: SEARCH BY DIRECTOR ================= -->
+        <section id="tab-director" class="tab-pane">
+            <div class="hero-intro">
+                <h1>Search by Director</h1>
+                <p>Lookup any director to get total directed titles count and their complete Netflix filmography</p>
+            </div>
+
+            <div class="search-panel glass-card">
+                <div class="search-row">
+                    <div class="search-box-wrapper">
+                        <i class="fa-solid fa-user-tie search-icon"></i>
+                        <input type="text" id="search-director-input" placeholder="Enter director name (e.g. Christopher Nolan, Steven Spielberg, Quentin Tarantino)..." autocomplete="off">
+                    </div>
+                    <button id="btn-search-director" class="btn-primary"><i class="fa-solid fa-clapperboard"></i> Find Director</button>
+                </div>
+                <div class="quick-picks" id="popular-directors-chips">
+                    <span class="quick-label">Top Directors:</span>
+                    <!-- Chips inserted dynamically -->
+                </div>
+            </div>
+
+            <div id="director-results-container" class="hidden">
+                <div class="director-banner glass-card">
+                    <div class="director-info">
+                        <h2 id="director-name-heading">Director Name</h2>
+                        <div class="stat-pills">
+                            <span class="stat-pill"><i class="fa-solid fa-film"></i> Directed: <strong id="director-count-badge">0</strong> titles</span>
+                            <span class="stat-pill"><i class="fa-solid fa-star"></i> Avg Rating: <strong id="director-avg-rating">0.0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h3>Filmography on Netflix</h3>
+                </div>
+                <div id="director-titles-grid" class="cards-grid">
+                    <!-- Director titles injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: SEARCH BY GENRE ================= -->
+        <section id="tab-genre" class="tab-pane">
+            <div class="hero-intro">
+                <h1>Explore by Genre</h1>
+                <p>Filter Netflix titles by genre, media type, and sort by rating or popularity</p>
+            </div>
+
+            <div class="genre-selector-panel glass-card">
+                <div class="genre-chips-wrap" id="genre-pills-list">
+                    <!-- Genre pills injected dynamically -->
+                </div>
+                <div class="genre-filters-row">
+                    <div class="filter-item">
+                        <label>Media Type:</label>
+                        <select id="genre-type-filter" class="styled-select">
+                            <option value="all">All Types</option>
+                            <option value="movie">Movies Only</option>
+                            <option value="series">Series Only</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>Sort By:</label>
+                        <select id="genre-sort-filter" class="styled-select">
+                            <option value="imdb">Highest IMDb Rating</option>
+                            <option value="gem">Hidden Gem Score</option>
+                            <option value="popular">Most Popular (IMDb Votes)</option>
+                            <option value="recent">Newest Release</option>
+                        </select>
+                    </div>
+                    <button id="btn-apply-genre" class="btn-primary"><i class="fa-solid fa-filter"></i> Apply Filter</button>
+                </div>
+            </div>
+
+            <div id="genre-results-container">
+                <div class="section-header">
+                    <h2 id="genre-heading">Top Titles in Action</h2>
+                    <span id="genre-count-pill" class="stat-pill">0 Titles Found</span>
+                </div>
+                <div id="genre-titles-grid" class="cards-grid">
+                    <!-- Genre titles injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: TOP RATED CONTENT ================= -->
+        <section id="tab-top-rated" class="tab-pane">
+            <div class="hero-intro">
+                <h1>Top Rated Netflix Content</h1>
+                <p>Ranked content catalog: Top Rated Movies, Top Rated Series, and Hidden Gems</p>
+            </div>
+
+            <div class="top-rated-subnav">
+                <button class="sub-tab-btn active" data-subtab="sub-movies"><i class="fa-solid fa-film"></i> Top Rated Movies</button>
+                <button class="sub-tab-btn" data-subtab="sub-series"><i class="fa-solid fa-tv"></i> Top Rated Series</button>
+                <button class="sub-tab-btn" data-subtab="sub-gems"><i class="fa-solid fa-gem"></i> Hidden Gems</button>
+            </div>
+
+            <!-- Subtab 1: Movies -->
+            <div id="sub-movies" class="subtab-pane active">
+                <div id="top-movies-grid" class="cards-grid"></div>
+            </div>
+
+            <!-- Subtab 2: Series -->
+            <div id="sub-series" class="subtab-pane">
+                <div id="top-series-grid" class="cards-grid"></div>
+            </div>
+
+            <!-- Subtab 3: Hidden Gems -->
+            <div id="sub-gems" class="subtab-pane">
+                <div id="hidden-gems-grid" class="cards-grid"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Trailer / Detail Modal Dialog -->
+    <div id="media-modal" class="modal-backdrop hidden">
+        <div class="modal-dialog glass-card">
+            <button id="modal-close-btn" class="modal-close">&times;</button>
+            <div id="modal-body-content"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Netflix Hybrid Recommendation System &bull; Cosine Similarity &plus; Collaborative Filtering &bull; Flask &amp; Python Backend &bull; By Sai Tej</p>
+    </footer>
+
+    <!-- Custom Script -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

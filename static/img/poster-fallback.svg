@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1f1f"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E50914"/>
+      <stop offset="100%" stop-color="#990000"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#bgGrad)" rx="8"/>
+  <rect x="2" y="2" width="296" height="446" fill="none" stroke="#333333" stroke-width="2" rx="7"/>
+  <path d="M120 160 L145 270 L155 270 L180 160 L165 160 L150 230 L135 160 Z" fill="url(#redGrad)"/>
+  <path d="M120 160 L135 160 L135 270 L120 270 Z" fill="#b81d24"/>
+  <path d="M165 160 L180 160 L180 270 L165 270 Z" fill="#b81d24"/>
+  <text x="150" y="320" font-family="'Inter', -apple-system, sans-serif" font-size="14" font-weight="600" fill="#888888" text-anchor="middle">NETFLIX TITLE</text>
+  <text x="150" y="345" font-family="'Inter', -apple-system, sans-serif" font-size="11" fill="#555555" text-anchor="middle">POSTER PREVIEW</text>
+</svg>
